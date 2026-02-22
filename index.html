@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Anthos' simulation — simulazioni interattive di normativa scolastica." />
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <title>Anthos' simulation</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">✦</div>
+      <div class="brandText">
+        <div class="title">Anthos' simulation</div>
+        <div class="subtitle">Normativa scolastica • Simulazioni • Ripasso avanzato</div>
+      </div>
+    </div>
+
+    <div class="topActions">
+      <button id="btnStart" class="btn primary" type="button">
+        <span class="btnIcon">▶</span>
+        Avvia simulazione
+      </button>
+
+      <button id="btnSound" class="btn" type="button" aria-pressed="false" title="Suoni">
+        <span class="btnIcon">🔊</span>
+        Suoni
+      </button>
+
+      <button id="btnReset" class="btn danger" type="button" title="Reset progressi">
+        <span class="btnIcon">↺</span>
+        Reset
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <aside class="sidebar">
+      <div class="card glass">
+        <div class="cardTitle">Sezioni</div>
+
+        <nav class="nav">
+          <button class="navItem active" data-route="autonomia">
+            <span class="dot"></span>
+            Autonomia scolastica
+          </button>
+          <button class="navItem disabled" disabled title="In arrivo">
+            <span class="dot"></span>
+            Inclusione (in arrivo)
+          </button>
+          <button class="navItem disabled" disabled title="In arrivo">
+            <span class="dot"></span>
+            Valutazione (in arrivo)
+          </button>
+        </nav>
+
+        <div class="progressBox">
+          <div class="progressLabel">
+            <span>Progresso sessione</span>
+            <span id="progressPct">0%</span>
+          </div>
+          <div class="progressBar" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div id="progressFill" class="progressFill" style="width:0%"></div>
+          </div>
+          <div class="micro">
+            Suggerimento: fai il quiz, salva, poi ripassa con le flashcards 🔥
+          </div>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="cardTitle">Modalità</div>
+        <div class="toggleRow">
+          <label class="switch">
+            <input id="toggleFocus" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+          <div>
+            <div class="toggleTitle">Focus mode</div>
+            <div class="micro">Riduce animazioni e fronzoli</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <!-- HERO -->
+      <section class="hero glass">
+        <div class="heroLeft">
+          <div class="chip">Simulazione • Concorso • Ripasso avanzato</div>
+          <h1>Autonomia scolastica</h1>
+          <p class="lead">
+            Quiz difficile + risposta univoca + domande argomentative + flashcards + mappa concettuale.
+            Qui non si “ripete”: si <b>ragiona</b> 🧠✨
+          </p>
+
+          <div class="heroStats">
+            <div class="stat">
+              <div class="statN" id="statScore">—</div>
+              <div class="statL">Punteggio quiz</div>
+            </div>
+            <div class="stat">
+              <div class="statN" id="statDone">0/20</div>
+              <div class="statL">Risposte date</div>
+            </div>
+            <div class="stat">
+              <div class="statN" id="statStreak">0</div>
+              <div class="statL">Streak corrette</div>
+            </div>
+          </div>
+
+          <div class="heroActions">
+            <button class="btn primary" type="button" data-scroll="#quiz">
+              Vai al quiz
+            </button>
+            <button class="btn" type="button" data-scroll="#flashcards">
+              Flashcards
+            </button>
+            <button class="btn" type="button" data-scroll="#mappa">
+              Mappa concettuale
+            </button>
+          </div>
+        </div>
+
+        <div class="heroRight" aria-hidden="true">
+          <div class="orb orb1"></div>
+          <div class="orb orb2"></div>
+          <div class="orb orb3"></div>
+          <div class="badge">
+            <div class="badgeTop">Autonomia</div>
+            <div class="badgeMid">≠</div>
+            <div class="badgeBot">Anarchia</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="quiz" class="panel glass">
+        <div class="panelHead">
+          <h2>🔹 Sezione A — Risposta multipla (livello difficile)</h2>
+          <div class="panelTools">
+            <button id="btnCheck" class="btn primary" type="button">Correggi</button>
+            <button id="btnSave" class="btn" type="button">Salva</button>
+          </div>
+        </div>
+
+        <div id="quizList" class="quizList"></div>
+
+        <div id="quizResult" class="resultBox hidden" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- RISPOSTA UNIVOCA -->
+      <section class="panel glass">
+        <div class="panelHead">
+          <h2>🔹 Sezione B — Risposta univoca</h2>
+          <div class="panelTools">
+            <button id="btnSaveB" class="btn" type="button">Salva</button>
+          </div>
+        </div>
+
+        <div class="grid2" id="univoche"></div>
+        <div class="micro tip">
+          Tip: qui non c’è “quasi giusto”: o lo sai o non lo sai. Ma se sbagli… stai solo scavando fondamenta 💪🙂
+        </div>
+      </section>
+
+      <!-- ARGOMENTATIVE -->
+      <section class="panel glass">
+        <div class="panelHead">
+          <h2>🔹 Sezione C — Domande argomentative</h2>
+          <div class="panelTools">
+            <button id="btnSaveC" class="btn" type="button">Salva</button>
+          </div>
+        </div>
+
+        <div id="argomentative" class="stack"></div>
+
+        <details class="hint">
+          <summary>🎯 Mini-griglia mentale per rispondere bene</summary>
+          <ul>
+            <li><b>Definizione</b> (1 frase netta)</li>
+            <li><b>Norma</b> (L. 59/1997 art. 21, DPR 275/1999, ecc.)</li>
+            <li><b>Implicazioni</b> (curricolo, flessibilità, inclusione)</li>
+            <li><b>Limiti</b> (Costituzione, ordinamento generale, LEP, Indicazioni)</li>
+            <li><b>Esempio concreto</b> (UDA, gruppi, tempi, personalizzazione)</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- FLASHCARDS -->
+      <section id="flashcards" class="panel glass">
+        <div class="panelHead">
+          <h2>🔹 Flashcards</h2>
+          <div class="panelTools">
+            <button id="btnShuffle" class="btn" type="button">Mescola</button>
+          </div>
+        </div>
+
+        <div class="flashWrap">
+          <div id="flashCard" class="flashCard" tabindex="0" role="button" aria-label="Flashcard (tocca per girare)">
+            <div class="flashInner">
+              <div class="flashFace flashFront">
+                <div class="flashK" id="flashK">1997 →</div>
+                <div class="flashHint">tocca per girare</div>
+              </div>
+              <div class="flashFace flashBack">
+                <div class="flashV" id="flashV">L. 59/1997, art. 21 → personalità giuridica, autonomia funzionale</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flashControls">
+            <button id="btnPrev" class="btn" type="button">←</button>
+            <div class="micro" id="flashIndex">1/7</div>
+            <button id="btnNext" class="btn" type="button">→</button>
+            <button id="btnFlip" class="btn primary" type="button">Gira</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAPPA -->
+      <section id="mappa" class="panel glass">
+        <div class="panelHead">
+          <h2>🔹 Mappa concettuale</h2>
+          <div class="panelTools">
+            <button id="btnExpandAll" class="btn" type="button">Espandi</button>
+            <button id="btnCollapseAll" class="btn" type="button">Comprimi</button>
+          </div>
+        </div>
+
+        <div class="tree" id="tree"></div>
+      </section>
+
+      <footer class="footer">
+        <div class="micro">
+          Anthos' simulation • offline-ready (PWA) • progressi salvati in locale ✨
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
